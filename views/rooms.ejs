@@ -1,88 +1,100 @@
 <!DOCTYPE html>
-<html lang="pt_Br">
+<html lang="pt-BR">
 <head>
-   <meta charset="UTF-8">
-   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>Clone_Teams</title>
-   <script>
-      const ROOM_ID = "<%= roomId %>"
-   </script>
-   <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-   <script defer src="https://unpkg.com/peerjs@1.3.1/dist/peerjs.min.js"></script>
-   <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
-   <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
-   <script src="/socket.io/socket.io.js" defer></script>
-   <link rel="stylesheet" href="style.css">
-   <script src="https://kit.fontawesome.com/c939d0e917.js"></script>
-   <script src="script.js" defer></script>
-   <style>
-      #video-grid{
-         display: flex;
-         justify-content: center;
-         flex-wrap: wrap;
-      }
-      video{
-         height: 300px;
-         width: 400px;
-         object-fit: cover;
-         padding: 8px;
-      }
-   </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teams Clone — reunião</title>
+  <script>
+    const ROOM_ID = <%- JSON.stringify(roomId) %>;
+  </script>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script defer src="/socket.io/socket.io.js"></script>
+  <script defer src="/script.js"></script>
 </head>
 <body>
-   <div class="main">
-      <div class="main__left">
-         <div class="main__videos">
-            <div id="video-grid">
-      
-            </div>
-         </div>
-         <div class="main__controls">
-            <div class="main__controls__block">
-               <div onclick="muteUnmute()" class="main__controls__button main__mute_button">
-                  <i class="fas fa-microphone"></i>
-                  <span>Mute</span>
-               </div>
-               <div onclick="playStop()" class="main__controls__button main__video_button" >
-                  <i class="fas fa-video"></i>
-                  <span>Stop Video</span>
-               </div>
-            </div>
-            <div class="main__controls__block">
-               <div class="main__controls__button">
-                  <i class="fas fa-shield-alt"></i>
-                  <span>Security</span>
-               </div>
-               <div class="main__controls__button">
-                  <i class="fas fa-user-friends"></i>
-                  <span>Participants</span>
-               </div>
-               <div class="main__controls__button">
-                  <i class="fas fa-comment-alt"></i>
-                  <span>Chat</span>
-               </div>
-            </div>
-            <div class="main__controls__block">
-               <div class="main__controls__button">
-                  <span class="leave_meeting">Leave Meeting</span>
-               </div>
-            </div>
-         </div>
-      </div>
-      <div class="main__right">
-         <div class="main__header">
-            <h6>Chat</h6>
-         </div>
-         <div class="main__chat_window">
-            <ul class="messages">
-               
-            </ul>
+  <div class="app">
+    <section class="stage">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">T</span>
+          <div>
+            <strong>Teams Clone</strong>
+            <small id="room-label">Sala de reunião</small>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="participant-count" id="participant-count" title="Participantes na sala">1</span>
+          <button type="button" class="ghost-button" id="copy-link-top">Copiar link</button>
+        </div>
+      </header>
 
-         </div>
-         <div class="main__message_container">
-            <input id="chat_message" type="text" placeholder="Type message here...">
-         </div>
+      <div class="videos" id="video-grid" aria-live="polite"></div>
+      <p class="status" id="status" role="status"></p>
+
+      <nav class="controls" aria-label="Controles da reunião">
+        <button type="button" class="control" id="mute-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <span>Silenciar</span>
+        </button>
+        <button type="button" class="control" id="video-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"/></svg>
+          <span>Desligar câmera</span>
+        </button>
+        <button type="button" class="control" id="screen-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6v2h3v2H8v-2h3v-2H5a2 2 0 0 1-2-2V5Zm2 0v10h14V5H5Z"/></svg>
+          <span>Compartilhar tela</span>
+        </button>
+        <button type="button" class="control" id="participants-button" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-8 0a4 4 0 1 0-1.34-7.76A6 6 0 0 1 8 7c0 1.66-.67 3.16-1.76 4.24A4 4 0 0 0 8 11Zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4ZM8.05 13.13C5.6 13.5 2 14.75 2 17v3h4v-3c0-1.5.83-2.78 2.05-3.87Z"/></svg>
+          <span>Participantes</span>
+        </button>
+        <button type="button" class="control" id="chat-button" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8l-5 4V4a1 1 0 0 1 1-1Z"/></svg>
+          <span>Chat</span>
+        </button>
+        <button type="button" class="control" id="copy-link-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 13.41a4 4 0 0 0 5.66 0l3-3a4 4 0 1 0-5.66-5.66l-1.5 1.5 1.42 1.42 1.5-1.5a2 2 0 1 1 2.82 2.83l-3 3a2 2 0 0 1-2.82 0l-1.42 1.41ZM13.41 10.59a4 4 0 0 0-5.66 0l-3 3a4 4 0 1 0 5.66 5.66l1.5-1.5-1.42-1.42-1.5 1.5a2 2 0 1 1-2.82-2.83l3-3a2 2 0 0 1 2.82 0l1.42-1.41-1.5-1.5Z"/></svg>
+          <span>Copiar link</span>
+        </button>
+        <button type="button" class="control leave" id="leave-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8v3l5-5-5-5v5Z" transform="rotate(90 12 12)"/></svg>
+          <span>Sair</span>
+        </button>
+      </nav>
+    </section>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" id="tab-chat" role="tab" aria-selected="true">Chat</button>
+        <button type="button" class="tab" id="tab-participants" role="tab" aria-selected="false">
+          Participantes <span class="badge" id="participants-badge">1</span>
+        </button>
+        <button type="button" class="close-sidebar" id="close-sidebar" aria-label="Fechar painel">×</button>
       </div>
-   </div>
+
+      <div class="panel" id="panel-chat">
+        <ul class="messages" id="messages"></ul>
+        <form class="message-form" id="message-form">
+          <input id="chat-message" type="text" maxlength="500" autocomplete="off"
+                 placeholder="Digite uma mensagem…" aria-label="Mensagem do chat">
+          <button type="submit">Enviar</button>
+        </form>
+      </div>
+
+      <div class="panel hidden" id="panel-participants">
+        <ul class="participants" id="participants-list"></ul>
+        <p class="hint">Compartilhe o link desta página para convidar mais gente. Quem tiver o link entra — não há senha nem autenticação.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="left-overlay hidden" id="left-overlay">
+    <div class="left-card">
+      <h1>Você saiu da reunião</h1>
+      <p>Obrigado por participar.</p>
+      <a class="primary-link" href="/">Criar uma nova reunião</a>
+    </div>
+  </div>
 </body>
 </html>
